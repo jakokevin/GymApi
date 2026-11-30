@@ -81,6 +81,114 @@ namespace GymApi.Controllers
                 });
             }
         }
+
+        [HttpGet("byId")]
+        public async Task<IActionResult> ById(Guid id)
+        {
+            try
+            {
+                var lesson = await _context.Lessons.FindAsync(id);
+                if (lesson == null)
+                {
+                    return StatusCode(404, new
+                    {
+                        message = "az ora nem talalhato",
+                        result = lesson
+                    });
+                }
+
+                return StatusCode(200, new
+                {
+                    message = "ora sikeresen lekerdezve",
+                    result = lesson
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "hiba törétnt  a lekerdezes soran",
+                    result = ex.Message
+                });
+            }
+        }
+
+
+
+        [HttpPut("update")]
+
+        public async Task<IActionResult> Update (Guid id , [FromBody] UpdateLessonDto dto)
+        {
+            try
+            {
+                var lesson = await _context.Lessons.FindAsync(id);
+                if(lesson == null)
+                {
+                    return StatusCode(404, new
+                    {
+                        message = "az ora nem talalhato",
+                        result = lesson
+                    });
+                }
+
+                lesson.Name = dto.Name;
+                lesson.Trainer = dto.Trainer;
+                lesson.DurationMinutes = dto.DurationMinutes;
+                lesson.Level = dto.Level;
+
+                await _context.SaveChangesAsync();
+
+
+                return StatusCode(200, new
+                {
+                    message = "ora iskeresen modositva",
+                    result = lesson
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "hiba tortént a modositás során",
+                    result = ex.Message
+                });
+            }
+        }
+
+        [HttpDelete("deleteLesson")]
+        public async Task<IActionResult> DeleteLesson(Guid id)
+        {
+            try
+            {
+                var lesson = await _context.Lessons.FindAsync(id);
+                if(lesson == null)
+                {
+                    return StatusCode(404, new
+                    {
+                        message = "az ora nem talalhato",
+                        result = lesson
+                    });
+
+                }
+                _context.Lessons.Remove(lesson);
+                await _context.SaveChangesAsync();
+                return StatusCode(200, new
+                {
+                    message = "ora sikeresen torolve",
+                    result = lesson
+
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    message = "hiba tortént a torlés soran",
+                    result = ex.Message
+                });
+            }
+        }
+
     }
 
 }
